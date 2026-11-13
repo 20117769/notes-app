@@ -1,7 +1,10 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Note
 import service.NoteService
+import utils.readNextBoolean
+import utils.readNextChar
 import utils.readNextInt
+import utils.readNextLine
 
 private val logger = KotlinLogging.logger {}
 
@@ -21,7 +24,7 @@ fun mainMenu(): Int {
          > |   0) Exit                      |
          > ----------------------------------
          > """.trimMargin(">"))
-    return readNextInt("==>>")
+    return readNextInt("==>> ")
 }
 
 fun runMenu(){
@@ -46,17 +49,13 @@ fun main(){
 }
 
 fun addNote() {
-    print("Title: ")
-    val title = readlnOrNull() ?: ""
+    val title = readNextLine("Title: ")
 
-    print("Body: ")
-    val body = readlnOrNull() ?: ""
+    val body = readNextLine("Body: ")
 
-    print("Priority (1-5): ")
-    val priority = readlnOrNull()?.toIntOrNull() ?: 1
+    val priority = readNextInt("Priority (1-5): ")
 
-    print("Category: ")
-    val category = readlnOrNull() ?: ""
+    val category = readNextLine("Category: ")
 
     noteService.addNote(
         Note(0, title, body, priority, category, false)
@@ -69,8 +68,7 @@ fun listNotes() {
 }
 
 fun deleteNote() {
-    print("Enter ID to delete: ")
-    val id = readln().toInt()
+    val id =readNextInt("Enter ID to delete: ")
 
     if (noteService.deleteNote(id)){
         println("Note deleted")
@@ -81,32 +79,23 @@ fun deleteNote() {
 
 fun updateNote() {
 
-
-    print("Enter ID to update: ")
-    val id = readln().toInt()
+    val id = readNextInt("Enter ID to update: ")
 
     if (noteService.findNote(id) == null) {
         println("Not found")
         return
     }
 
-    print("Enter Title: ")
-    val title = readlnOrNull() ?: ""
+    val title = readNextLine("Enter Title: ")
 
-    print("Enter Body: ")
-    val body = readlnOrNull() ?: ""
+    val body = readNextLine("Enter Body: ")
 
-    print("Enter Priority (1-5): ")
-    val priority = readlnOrNull()?.toIntOrNull() ?: 1
+    val priority = readNextInt("Priority (1-5): ")
 
-    print("Enter Category: ")
-    val category = readlnOrNull() ?: ""
+    val category = readNextLine("Enter Category: ")
 
-    print("Is archived (y/n): ")
-    val isArchived = when (readlnOrNull()?.lowercase()) {
-        "y", "yes", "true" -> true
-        else -> false
-    }
+    val isArchived = readNextBoolean("Is archived (y/n): ")
+
     val updated = Note(id, title, body, priority, category, isArchived)
 
     if (noteService.updateNote(id, updated)) {

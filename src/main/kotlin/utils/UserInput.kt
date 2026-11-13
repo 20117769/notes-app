@@ -55,3 +55,14 @@ fun readNextChar(prompt: String =""): Char {
     }
 }
 
+fun readNextBoolean(prompt: String = ""): Boolean {
+    while (true){
+        print(prompt)
+         when (readlnOrNull()?.trim()?.lowercase()) {
+            "yes", "y", "true" ->return true
+            "no", "n", "false" ->return false
+            else -> println("Please enter y or n.")
+        }
+    }
+}
+
