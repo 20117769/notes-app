@@ -1,6 +1,9 @@
+import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Note
 import service.NoteService
 import utils.readNextInt
+
+private val logger = KotlinLogging.logger {}
 
 val noteService = NoteService()
 
@@ -37,7 +40,9 @@ fun runMenu(){
 }
 
 fun main(){
+    logger.info { "Notes App Started" }
     runMenu()
+    logger.info { "Notes App Exiting" }
 }
 
 fun addNote() {
