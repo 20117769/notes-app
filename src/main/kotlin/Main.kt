@@ -1,5 +1,6 @@
 import model.Note
 import service.NoteService
+import utils.readNextInt
 
 val noteService = NoteService()
 
@@ -16,8 +17,8 @@ fun mainMenu(): Int {
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
-         > ==>> """.trimMargin(">"))
-    return readlnOrNull()?.toIntOrNull() ?: -1
+         > """.trimMargin(">"))
+    return readNextInt("==>>")
 }
 
 fun runMenu(){
@@ -29,10 +30,10 @@ fun runMenu(){
             2 -> listNotes()//println("List note will be coded here")
             3 -> updateNote()//println("Update note will be coded here")
             4 -> deleteNote()//println("Delete note will be coded here")
-            -1 -> println("Exiting App")
+            0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
-    } while (input != -1)
+    } while (input != 0)
 }
 
 fun main(){
