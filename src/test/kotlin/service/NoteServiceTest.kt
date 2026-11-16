@@ -120,6 +120,46 @@ class NoteServiceTest {
             assertEquals(4, retrievedNoteService.size)
         }
     }
+
+    //deleting an existing note returns true
+    //deleting a non-existent note returns false
+    //deleting from an empty service returns false
+    //deleting an existing note reduces the number of notes by one
+    //deleting an existing note removes the correct note
+    //deleting an existing note does not remove other notes
+    @Nested
+    inner class DeleteNotes {
+        @Test
+        fun `delete an existing note returns true`(){
+            assertTrue(populatedNoteService.deleteNote(0))
+        }
+        @Test
+        fun `delete a non-existing note returns false`(){
+            assertFalse(populatedNoteService.deleteNote(4))
+        }
+        @Test
+        fun `deleting from an empty service returns false`(){
+            assertFalse(emptyNoteService.deleteNote(0))
+        }
+        @Test
+        fun `deleting an existing note reduces the number of notes by one`(){
+            populatedNoteService.deleteNote(0)
+            assertEquals(3, populatedNoteService.getNotes().size)
+
+        }
+        @Test
+        fun `deleting an existing note removes the correct note`(){
+            populatedNoteService.deleteNote(0)
+            assertFalse(populatedNoteService.getNotes().any {it.id == 0})
+        }
+        @Test
+        fun `deleting an existing note does not remove other notes`(){
+            populatedNoteService.deleteNote(0)
+            assertTrue(populatedNoteService.getNotes().any {it.id == 1})
+            assertTrue(populatedNoteService.getNotes().any {it.id == 2})
+            assertTrue(populatedNoteService.getNotes().any {it.id == 3})
+        }
+    }
 }
 
 
