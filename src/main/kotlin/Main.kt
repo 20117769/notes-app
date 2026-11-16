@@ -64,7 +64,13 @@ fun addNote() {
 }
 
 fun listNotes() {
-    println(noteService.getNotes())
+    val notes = noteService.getNotes()
+
+    if (notes.isEmpty()) {
+        println("Notes not found")
+    } else {
+        notes.forEach {println(it)}
+    }
 }
 
 fun deleteNote() {

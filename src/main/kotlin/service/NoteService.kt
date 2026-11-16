@@ -32,7 +32,6 @@ class NoteService {
     }
 
     fun findNote(id: Int): Note? = notes.find {it.id == id}
-
 }
 
 
