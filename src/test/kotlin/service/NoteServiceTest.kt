@@ -160,6 +160,57 @@ class NoteServiceTest {
             assertTrue(populatedNoteService.getNotes().any {it.id == 3})
         }
     }
+
+//    updating an existing note returns true
+//    updating a non existant note returns false
+//    updating from an empty service returns false
+//    updating an existing note change its stored values
+//    updating an existing note does not change the number of notes
+//    updating an existing note preserves its id (note: this one will fail and you will have to make changes to updateNotes)
+    @Nested
+    inner class UpdateNotes{
+        @Test
+        fun `updating an existing note returns true`(){
+            val updated = Note(0,"Updated Title", "Updated Body", 2, "Updated Work", false)
+            assertTrue(populatedNoteService.updateNote(0, updated))
+        }
+        @Test
+        fun `updating a non existant note returns false`(){
+            val updated = Note(0,"Updated Title", "Updated Body", 2, "Updated Work", false)
+            assertFalse(populatedNoteService.updateNote(4, updated))
+        }
+        @Test
+        fun `updating from an empty service returns false`(){
+            val updated = Note(0,"Updated Title", "Updated Body", 2, "Updated Work", false)
+            assertFalse(emptyNoteService.updateNote(0, updated))
+        }
+
+        @Test
+        fun `updating an existing note change its stored values`(){
+            val updated = Note(0,"Updated Title", "Updated Body", 1, "Updated Work", true)
+            populatedNoteService.updateNote(1, updated)
+
+            assertEquals("Updated Title", populatedNoteService.getNotes()[1].title)
+            assertEquals("Updated Body", populatedNoteService.getNotes()[1].body)
+            assertEquals(1, populatedNoteService.getNotes()[1].priority)
+            assertEquals("Updated Work", populatedNoteService.getNotes()[1].category)
+            assertEquals(true, populatedNoteService.getNotes()[1].isArchived)
+        }
+
+        @Test
+        fun `updating an existing note does not change the number of notes`(){
+            val sizeBefore = populatedNoteService.getNotes().size
+            val updated = Note(0,"Updated Title", "Updated Body", 1, "Updated Work", true)
+            populatedNoteService.updateNote(1, updated)
+            assertEquals(sizeBefore, populatedNoteService.getNotes().size)
+        }
+        @Test
+        fun `updating an existing note preserves its id`(){
+            val updated = Note(67,"Updated Title", "Updated Body", 1, "Updated Work", true)
+            populatedNoteService.updateNote(1, updated)
+            assertEquals(1, populatedNoteService.getNotes()[1].id)
+        }
+    }
 }
 
 
