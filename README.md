@@ -12,6 +12,8 @@ The app lets you create and manage notes from a text menu. It is developed step 
 - **Delete a note** by its id
 - **Robust console input**: invalid numbers and yes/no answers are re-prompted instead of crashing the app
 - **Logging** of application start and exit using kotlin-logging and slf4j-simple
+- **Archive a note** and **count notes** (all, active, archived, by category, by priority) in the service layer
+- **Unit tests** (JUnit 5) for add, get, update, delete, find, archive and counting functions
 
 ## Menu
 
@@ -34,7 +36,7 @@ The app lets you create and manage notes from a text menu. It is developed step 
 | Package | Contents |
 |---|---|
 | `model` | `Note` data class (id, title, body, priority, category, isArchived) |
-| `service` | `NoteService` with the application logic (add, get, update, delete, find) |
+| `service` | `NoteService` with the application logic (add, get, update, delete, find, archive, count) |
 | `utils` | `UserInput` helper functions for safe console reads |
 | `src/test` | JUnit 5 tests for `NoteService` |
 
@@ -58,6 +60,13 @@ From IntelliJ, run the `NoteServiceTest` class, or from a terminal in the projec
 ```
 ./gradlew test
 ```
+
+## Releases
+
+| Version | Contents |
+|---|---|
+| V1.0 | Console menu to add, list, update and delete notes, robust input, logging |
+| V2.0 | JUnit 5 tests for `NoteService`, find by id, archive a note and counting functions |
 
 ## Development workflow
 
