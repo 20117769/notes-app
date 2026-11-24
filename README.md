@@ -1,19 +1,17 @@
 # Notes App
 
-A console-based notes application written in Kotlin, built for the **Software Development Tools** module at SETU.
+A console notes app in Kotlin, made for the Software Development Tools module at SETU. I'm building it a lab at a time, using Git and GitHub, Gradle and JUnit 5.
 
-The app lets you create and manage notes from a text menu. It is developed step by step using Git and GitHub (issues, branches, pull requests), Gradle and JUnit 5.
+## What it does
 
-## Features
-
-- **Add a note** with a title, body, priority (1-5) and category
-- **List all notes** in a readable format
-- **Update a note** by its id
-- **Delete a note** by its id
-- **Robust console input**: invalid numbers and yes/no answers are re-prompted instead of crashing the app
-- **Logging** of application start and exit using kotlin-logging and slf4j-simple
-- **Archive a note** and **count notes** (all, active, archived, by category, by priority) in the service layer
-- **Unit tests** (JUnit 5) for add, get, update, delete, find, archive and counting functions
+- Add a note with a title, body, priority (1-5) and category
+- List all notes
+- Update a note by its id
+- Delete a note by its id
+- Asks again if you type a bad number or a bad yes/no answer, so the app doesn't crash
+- Logs when the app starts and exits (kotlin-logging with slf4j-simple)
+- Archive a note, and count notes: all, active, archived, by category and by priority
+- JUnit 5 tests for add, get, update, delete, find, archive and the counting functions
 
 ## Menu
 
@@ -31,31 +29,24 @@ The app lets you create and manage notes from a text menu. It is developed step 
  > ----------------------------------
 ```
 
-## Project structure
+## Project layout
 
-| Package | Contents |
-|---|---|
-| `model` | `Note` data class (id, title, body, priority, category, isArchived) |
-| `service` | `NoteService` with the application logic (add, get, update, delete, find, archive, count) |
-| `utils` | `UserInput` helper functions for safe console reads |
-| `src/test` | JUnit 5 tests for `NoteService` |
+- `model`: the `Note` data class (id, title, body, priority, category, isArchived)
+- `service`: `NoteService` with add, get, update, delete, find, archive and the counting functions
+- `utils`: `UserInput`, helpers for reading from the console safely
+- `src/test`: the JUnit tests for `NoteService`
 
-## Technologies
+## Built with
 
-- Kotlin (JVM, JDK 25 toolchain)
-- Gradle (Kotlin DSL)
-- JUnit 5 (via `kotlin("test")`)
-- kotlin-logging and slf4j-simple
+Kotlin on JDK 25, Gradle (Kotlin DSL), JUnit 5 through `kotlin("test")`, kotlin-logging and slf4j-simple.
 
-## How to run
+## Running it
 
-1. Clone the repository and open it in IntelliJ IDEA.
-2. Let Gradle import the project.
-3. Run the `main` function in `Main.kt`.
+Clone the repo, open it in IntelliJ IDEA, wait for Gradle to import, then run `main` in `Main.kt`.
 
-## How to run the tests
+## Running the tests
 
-From IntelliJ, run the `NoteServiceTest` class, or from a terminal in the project folder:
+In IntelliJ run the `NoteServiceTest` class, or use the terminal in the project folder:
 
 ```
 ./gradlew test
@@ -63,11 +54,9 @@ From IntelliJ, run the `NoteServiceTest` class, or from a terminal in the projec
 
 ## Releases
 
-| Version | Contents |
-|---|---|
-| V1.0 | Console menu to add, list, update and delete notes, robust input, logging |
-| V2.0 | JUnit 5 tests for `NoteService`, find by id, archive a note and counting functions |
+- V1.0: console menu to add, list, update and delete notes, safe input, logging
+- V2.0: tests for `NoteService`, find by id, archive a note, counting functions
 
-## Development workflow
+## How I work on it
 
-Every change follows the GitHub flow: **Issue - Branch - Pull Request - Merge - Close Issue - Delete Branch**.
+Each change goes through the GitHub flow: issue, branch, pull request, merge, close the issue, delete the branch.
