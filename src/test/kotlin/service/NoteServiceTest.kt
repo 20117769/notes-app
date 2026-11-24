@@ -65,11 +65,11 @@ class NoteServiceTest {
             //val emptyNoteService = NoteService()
             //val note1 = Note(0, "Test1", "Body1", 1, "Work", false)
             //emptyNoteService.addNote(note1)
-            val retrievedNote = populatedNoteService.getNotes().first()
-            assertEquals("Test1", retrievedNote.title)
-            assertEquals("Body1", retrievedNote.body)
-            assertEquals(1, retrievedNote.priority)
-            assertEquals("Work", retrievedNote.category)
+            val retrievedNote = populatedNoteService.findNote(0)
+            assertEquals("Test1", retrievedNote?.title)
+            assertEquals("Body1", retrievedNote?.body)
+            assertEquals(1, retrievedNote?.priority)
+            assertEquals("Work", retrievedNote?.category)
         }
 
         @Test
@@ -81,11 +81,11 @@ class NoteServiceTest {
             //emptyNoteService.addNote(note1)
             //emptyNoteService.addNote(note2)
 
-            val retrievedNote1 = populatedNoteService.getNotes()[0]
-            val retrievedNote2 = populatedNoteService.getNotes()[1]
+            val retrievedNote1 = populatedNoteService.findNote(0)
+            val retrievedNote2 = populatedNoteService.findNote(1)
 
-            assertEquals(false, retrievedNote1.isArchived)
-            assertEquals(false, retrievedNote2.isArchived)
+            assertEquals(false, retrievedNote1?.isArchived)
+            assertEquals(false, retrievedNote2?.isArchived)
         }
 
         @Test
@@ -97,12 +97,11 @@ class NoteServiceTest {
             //val note4 = Note(0, "Test4", "Body4", 4, "Work", false)
             //emptyNoteService.addNote(note1)
             //emptyNoteService.addNote(note2)
-            assertEquals(0, populatedNoteService.getNotes().first().id)
-            assertEquals(1, populatedNoteService.getNotes()[1].id)
             //emptyNoteService.addNote(note3)
             //emptyNoteService.addNote(note4)
-            assertEquals(2, populatedNoteService.getNotes()[2].id)
-            assertEquals(3, populatedNoteService.getNotes()[3].id)
+            val ids = populatedNoteService.getNotes().map { it.id }
+            assertEquals(listOf(0, 1, 2, 3), ids)
+            assertEquals(ids.size, ids.distinct().size)
         }
     }
 
@@ -190,11 +189,12 @@ class NoteServiceTest {
             val updated = Note(0,"Updated Title", "Updated Body", 1, "Updated Work", true)
             populatedNoteService.updateNote(1, updated)
 
-            assertEquals("Updated Title", populatedNoteService.getNotes()[1].title)
-            assertEquals("Updated Body", populatedNoteService.getNotes()[1].body)
-            assertEquals(1, populatedNoteService.getNotes()[1].priority)
-            assertEquals("Updated Work", populatedNoteService.getNotes()[1].category)
-            assertEquals(true, populatedNoteService.getNotes()[1].isArchived)
+            val retrievedNote = populatedNoteService.findNote(1)
+            assertEquals("Updated Title", retrievedNote?.title)
+            assertEquals("Updated Body", retrievedNote?.body)
+            assertEquals(1, retrievedNote?.priority)
+            assertEquals("Updated Work", retrievedNote?.category)
+            assertEquals(true, retrievedNote?.isArchived)
         }
 
         @Test
@@ -208,7 +208,43 @@ class NoteServiceTest {
         fun `updating an existing note preserves its id`(){
             val updated = Note(67,"Updated Title", "Updated Body", 1, "Updated Work", true)
             populatedNoteService.updateNote(1, updated)
-            assertEquals(1, populatedNoteService.getNotes()[1].id)
+            assertEquals(1, populatedNoteService.findNote(1)?.id)
+            assertNull(populatedNoteService.findNote(67))
+        }
+    }
+
+    @Nested
+    inner class FindNotes {
+        @Test
+        fun `findNote returns the note when the id exists`() {
+            val retrievedNote = populatedNoteService.findNote(2)
+            assertNotNull(retrievedNote)
+            assertEquals(2, retrievedNote?.id)
+        }
+
+        @Test
+        fun `findNote returns the correct note`() {
+            val retrievedNote = populatedNoteService.findNote(2)
+            assertEquals("Test3", retrievedNote?.title)
+            assertEquals("Body3", retrievedNote?.body)
+            assertEquals(3, retrievedNote?.priority)
+            assertEquals("College", retrievedNote?.category)
+        }
+
+        @Test
+        fun `findNote returns null when the id does not exist`() {
+            assertNull(populatedNoteService.findNote(99))
+        }
+
+        @Test
+        fun `findNote returns null when the service is empty`() {
+            assertNull(emptyNoteService.findNote(0))
+        }
+
+        @Test
+        fun `findNote returns null after the note is deleted`() {
+            populatedNoteService.deleteNote(1)
+            assertNull(populatedNoteService.findNote(1))
         }
     }
 }
