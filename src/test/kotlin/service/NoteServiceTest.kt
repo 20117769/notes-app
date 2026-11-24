@@ -247,6 +247,172 @@ class NoteServiceTest {
             assertNull(populatedNoteService.findNote(1))
         }
     }
+
+    @Nested
+    inner class ArchiveNotes {
+        @Test
+        fun `archiveNote returns true when the note is active`() {
+            assertTrue(populatedNoteService.archiveNote(0))
+        }
+
+        @Test
+        fun `archiveNote sets isArchived to true`() {
+            populatedNoteService.archiveNote(0)
+            assertEquals(true, populatedNoteService.findNote(0)?.isArchived)
+        }
+
+        @Test
+        fun `archiveNote does not archive other notes`() {
+            populatedNoteService.archiveNote(0)
+            assertEquals(false, populatedNoteService.findNote(1)?.isArchived)
+            assertEquals(false, populatedNoteService.findNote(2)?.isArchived)
+            assertEquals(false, populatedNoteService.findNote(3)?.isArchived)
+        }
+
+        @Test
+        fun `archiveNote returns false when the note is already archived`() {
+            populatedNoteService.archiveNote(0)
+            assertFalse(populatedNoteService.archiveNote(0))
+        }
+
+        @Test
+        fun `archiveNote returns false when the id does not exist`() {
+            assertFalse(populatedNoteService.archiveNote(99))
+        }
+
+        @Test
+        fun `archiveNote returns false when the service is empty`() {
+            assertFalse(emptyNoteService.archiveNote(0))
+        }
+    }
+
+    @Nested
+    inner class CountNotes {
+        @Test
+        fun `numberOfNotes returns 0 when the service is empty`() {
+            assertEquals(0, emptyNoteService.numberOfNotes())
+        }
+
+        @Test
+        fun `numberOfNotes returns the number of stored notes when populated`() {
+            assertEquals(4, populatedNoteService.numberOfNotes())
+        }
+
+        @Test
+        fun `numberOfNotes increases by one after adding a note`() {
+            populatedNoteService.addNote(note5)
+            assertEquals(5, populatedNoteService.numberOfNotes())
+        }
+
+        @Test
+        fun `numberOfNotes decreases by one after deleting a note`() {
+            populatedNoteService.deleteNote(0)
+            assertEquals(3, populatedNoteService.numberOfNotes())
+        }
+
+        @Test
+        fun `numberOfActiveNotes returns 0 when the service is empty`() {
+            assertEquals(0, emptyNoteService.numberOfActiveNotes())
+        }
+
+        @Test
+        fun `numberOfActiveNotes returns all notes when none are archived`() {
+            assertEquals(4, populatedNoteService.numberOfActiveNotes())
+        }
+
+        @Test
+        fun `numberOfActiveNotes ignores archived notes`() {
+            populatedNoteService.archiveNote(0)
+            populatedNoteService.archiveNote(2)
+            assertEquals(2, populatedNoteService.numberOfActiveNotes())
+        }
+
+        @Test
+        fun `numberOfActiveNotes returns 0 when all notes are archived`() {
+            populatedNoteService.archiveNote(0)
+            populatedNoteService.archiveNote(1)
+            populatedNoteService.archiveNote(2)
+            populatedNoteService.archiveNote(3)
+            assertEquals(0, populatedNoteService.numberOfActiveNotes())
+        }
+
+        @Test
+        fun `numberOfArchivedNotes returns 0 when the service is empty`() {
+            assertEquals(0, emptyNoteService.numberOfArchivedNotes())
+        }
+
+        @Test
+        fun `numberOfArchivedNotes returns 0 when none are archived`() {
+            assertEquals(0, populatedNoteService.numberOfArchivedNotes())
+        }
+
+        @Test
+        fun `numberOfArchivedNotes counts only archived notes`() {
+            populatedNoteService.archiveNote(1)
+            populatedNoteService.archiveNote(3)
+            assertEquals(2, populatedNoteService.numberOfArchivedNotes())
+        }
+
+        @Test
+        fun `numberOfArchivedNotes returns all notes when all are archived`() {
+            populatedNoteService.archiveNote(0)
+            populatedNoteService.archiveNote(1)
+            populatedNoteService.archiveNote(2)
+            populatedNoteService.archiveNote(3)
+            assertEquals(4, populatedNoteService.numberOfArchivedNotes())
+        }
+
+        @Test
+        fun `active and archived counts add up to the number of notes`() {
+            populatedNoteService.archiveNote(1)
+            assertEquals(
+                populatedNoteService.numberOfNotes(),
+                populatedNoteService.numberOfActiveNotes() + populatedNoteService.numberOfArchivedNotes()
+            )
+        }
+
+        @Test
+        fun `numberOfNotesByCategory returns 0 when the service is empty`() {
+            assertEquals(0, emptyNoteService.numberOfNotesByCategory("Work"))
+        }
+
+        @Test
+        fun `numberOfNotesByCategory returns 1 when one note matches`() {
+            assertEquals(1, populatedNoteService.numberOfNotesByCategory("Work"))
+        }
+
+        @Test
+        fun `numberOfNotesByCategory returns 2 when two notes match`() {
+            populatedNoteService.addNote(note5)
+            assertEquals(2, populatedNoteService.numberOfNotesByCategory("Work"))
+        }
+
+        @Test
+        fun `numberOfNotesByCategory returns 0 when no note matches`() {
+            assertEquals(0, populatedNoteService.numberOfNotesByCategory("Holiday"))
+        }
+
+        @Test
+        fun `numberOfNotesByPriority returns 0 when the service is empty`() {
+            assertEquals(0, emptyNoteService.numberOfNotesByPriority(1))
+        }
+
+        @Test
+        fun `numberOfNotesByPriority returns 1 when one note matches`() {
+            assertEquals(1, populatedNoteService.numberOfNotesByPriority(3))
+        }
+
+        @Test
+        fun `numberOfNotesByPriority returns 0 when no note matches`() {
+            assertEquals(0, populatedNoteService.numberOfNotesByPriority(5))
+        }
+
+        @Test
+        fun `numberOfNotesByPriority counts a note added with that priority`() {
+            populatedNoteService.addNote(note5)
+            assertEquals(1, populatedNoteService.numberOfNotesByPriority(5))
+        }
+    }
 }
 
 
