@@ -1,26 +1,25 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
+import model.Item
 import model.Note
 import persistence.JSONSerializer
-import persistence.XMLSerializer
-import model.Item
 import service.ItemService
 import service.NoteItemService
 import service.NoteService
 import utils.readNextBoolean
-import utils.readNextChar
 import utils.readNextInt
 import utils.readNextLine
 import java.io.File
 
 private val logger = KotlinLogging.logger {}
 
-//val noteService = NoteService(XMLSerializer(File("notes.xml")))
+// val noteService = NoteService(XMLSerializer(File("notes.xml")))
 val noteService = NoteService(JSONSerializer(File("notes.json")))
 val itemService = ItemService(JSONSerializer(File("items.json")))
 val noteItemService = NoteItemService(JSONSerializer(File("noteItems.json")))
 
 fun mainMenu(): Int {
-    print("""
+    print(
+        """
          > ----------------------------------
          > |        NOTE KEEPER APP         |
          > ----------------------------------
@@ -45,7 +44,8 @@ fun mainMenu(): Int {
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
-         > """.trimMargin(">"))
+         > """.trimMargin(">"),
+    )
     return readNextInt("==>> ")
 }
 
@@ -74,7 +74,7 @@ fun runMenu() {
     } while (input != 0)
 }
 
-fun main(){
+fun main() {
     logger.info { "Notes App Started" }
     runMenu()
     logger.info { "Notes App Exiting" }
@@ -90,7 +90,7 @@ fun addNote() {
     val category = readNextLine("Category: ")
 
     noteService.addNote(
-        Note(0, title, body, priority, category, false)
+        Note(0, title, body, priority, category, false),
     )
     println("Note added")
 }
@@ -100,15 +100,16 @@ fun listNotes() {
         println("No notes stored")
         return
     }
-    val option = readNextInt(
-        """
+    val option =
+        readNextInt(
+            """
          > --------------------------------
          > |   1) View ALL notes          |
          > |   2) View ACTIVE notes       |
          > |   3) View ARCHIVED notes     |
          > --------------------------------
-         > ==>> """.trimMargin(">")
-    )
+         > ==>> """.trimMargin(">"),
+        )
     when (option) {
         1 -> listAllNotes()
         2 -> listActiveNotes()
@@ -157,9 +158,9 @@ fun archiveNote() {
 }
 
 fun deleteNote() {
-    val id =readNextInt("Enter ID to delete: ")
+    val id = readNextInt("Enter ID to delete: ")
 
-    if (noteService.deleteNote(id)){
+    if (noteService.deleteNote(id)) {
         println("Note deleted")
     } else {
         println("Not found")
@@ -167,7 +168,6 @@ fun deleteNote() {
 }
 
 fun updateNote() {
-
     val id = readNextInt("Enter ID to update: ")
 
     if (noteService.findNote(id) == null) {
