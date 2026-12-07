@@ -1,15 +1,16 @@
 package service
 
-import persistence.JSONSerializer
-import persistence.XMLSerializer
-import java.io.File
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Assertions.*
+import persistence.JSONSerializer
+import persistence.XMLSerializer
+import java.io.File
 
 class NoteItemServiceTest {
-
     private lateinit var noteItemService: NoteItemService
 
     @BeforeEach
@@ -24,7 +25,6 @@ class NoteItemServiceTest {
 
     @Nested
     inner class AddItemToNote {
-
         @Test
         fun `adding an item to a note returns true and stores the relationship`() {
             assertTrue(noteItemService.addItemToNote(3, 1))
@@ -47,7 +47,6 @@ class NoteItemServiceTest {
 
     @Nested
     inner class GetItemIdsForNote {
-
         @Test
         fun `a note with items returns all of its item ids`() {
             assertEquals(listOf(1, 2, 3), noteItemService.getItemIdsForNote(1))
@@ -62,7 +61,6 @@ class NoteItemServiceTest {
 
     @Nested
     inner class PersistenceTests {
-
         @Test
         fun `saving and loading an empty collection in XML doesn't crash app`() {
             val storing = NoteItemService(XMLSerializer(File("noteItems.xml")))

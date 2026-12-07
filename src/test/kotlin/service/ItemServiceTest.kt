@@ -1,16 +1,18 @@
 package service
 
 import model.Item
-import persistence.JSONSerializer
-import persistence.XMLSerializer
-import java.io.File
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Assertions.*
+import persistence.JSONSerializer
+import persistence.XMLSerializer
+import java.io.File
 
 class ItemServiceTest {
-
     private lateinit var emptyItemService: ItemService
     private lateinit var populatedItemService: ItemService
 
@@ -25,7 +27,6 @@ class ItemServiceTest {
 
     @Nested
     inner class AddItems {
-
         @Test
         fun `adding an item to an empty service increases the size to 1`() {
             emptyItemService.addItem(Item(0, "New item", false))
@@ -42,7 +43,6 @@ class ItemServiceTest {
 
     @Nested
     inner class GetItems {
-
         @Test
         fun `getting items from an empty service returns an empty list`() {
             assertTrue(emptyItemService.getItems().isEmpty())
@@ -56,7 +56,6 @@ class ItemServiceTest {
 
     @Nested
     inner class FindItems {
-
         @Test
         fun `finding an item with an id that does not exist returns null`() {
             assertNull(populatedItemService.findItem(99))
@@ -73,7 +72,6 @@ class ItemServiceTest {
 
     @Nested
     inner class SearchItems {
-
         @Test
         fun `searching an empty service returns no items`() {
             assertEquals(0, emptyItemService.searchByDescription("junit").size)
@@ -99,7 +97,6 @@ class ItemServiceTest {
 
     @Nested
     inner class ItemReport {
-
         @Test
         fun `an empty service has no completed or incomplete items`() {
             assertEquals(0, emptyItemService.numberOfItems())
@@ -117,7 +114,6 @@ class ItemServiceTest {
 
     @Nested
     inner class PersistenceTests {
-
         @Test
         fun `saving and loading an empty collection in XML doesn't crash app`() {
             val storing = ItemService(XMLSerializer(File("items.xml")))
@@ -171,7 +167,14 @@ class ItemServiceTest {
             loaded.load()
             loaded.addItem(Item(0, "Third", false))
 
-            assertEquals(3, loaded.getItems().map { it.id }.toSet().size)
+            assertEquals(
+                3,
+                loaded
+                    .getItems()
+                    .map { it.id }
+                    .toSet()
+                    .size,
+            )
             assertEquals("Third", loaded.findItem(2)?.description)
         }
     }
