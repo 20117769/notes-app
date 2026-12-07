@@ -43,3 +43,8 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Notes App data files ###
+notes.json
+notes.xml
+empty-notes.xml
