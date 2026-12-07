@@ -21,9 +21,10 @@ fun mainMenu(): Int {
          > ----------------------------------
          > | NOTE MENU                      |
          > |   1) Add a note                |
-         > |   2) List all notes            |
+         > |   2) List notes                |
          > |   3) Update a note             |
          > |   4) Delete a note             |
+         > |   5) Archive a note            |
          > ----------------------------------
          > |   20) Save notes               |
          > |   21) Load notes               |
@@ -40,9 +41,10 @@ fun runMenu(){
         input = mainMenu()
         when(input) {
             1 -> addNote()//println("Add note will be coded here")
-            2 -> listNotes()//println("List note will be coded here")
+            2 -> listNotes()
             3 -> updateNote()//println("Update note will be coded here")
-            4 -> deleteNote()//println("Delete note will be coded here")
+            4 -> deleteNote()
+            5 -> archiveNote()
             20 -> save()
             21 -> load()
             0 -> println("Exiting App")
@@ -73,12 +75,53 @@ fun addNote() {
 }
 
 fun listNotes() {
-    val notes = noteService.getNotes()
+    if (noteService.numberOfNotes() == 0) {
+        println("No notes stored")
+        return
+    }
+    val option = readNextInt(
+        """
+         > --------------------------------
+         > |   1) View ALL notes          |
+         > |   2) View ACTIVE notes       |
+         > |   3) View ARCHIVED notes     |
+         > --------------------------------
+         > ==>> """.trimMargin(">")
+    )
+    when (option) {
+        1 -> listAllNotes()
+        2 -> listActiveNotes()
+        3 -> listArchivedNotes()
+        else -> println("Invalid option entered: $option")
+    }
+}
 
-    if (notes.isEmpty()) {
-        println("Notes not found")
+fun listAllNotes() {
+    println("Number of notes: ${noteService.numberOfNotes()}")
+    noteService.getNotes().forEach { println(it) }
+}
+
+fun listActiveNotes() {
+    println("Number of active notes: ${noteService.numberOfActiveNotes()}")
+    noteService.getActiveNotes().forEach { println(it) }
+}
+
+fun listArchivedNotes() {
+    println("Number of archived notes: ${noteService.numberOfArchivedNotes()}")
+    noteService.getArchivedNotes().forEach { println(it) }
+}
+
+fun archiveNote() {
+    if (noteService.numberOfActiveNotes() == 0) {
+        println("No active notes to archive")
+        return
+    }
+    noteService.getActiveNotes().forEach { println(it) }
+    val id = readNextInt("Enter the id of the note to archive: ")
+    if (noteService.archiveNote(id)) {
+        println("Archive successful")
     } else {
-        notes.forEach {println(it)}
+        println("Archive failed")
     }
 }
 
