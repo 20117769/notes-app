@@ -2,6 +2,8 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Note
 import persistence.JSONSerializer
 import persistence.XMLSerializer
+import model.Item
+import service.ItemService
 import service.NoteService
 import utils.readNextBoolean
 import utils.readNextChar
@@ -13,6 +15,7 @@ private val logger = KotlinLogging.logger {}
 
 //val noteService = NoteService(XMLSerializer(File("notes.xml")))
 val noteService = NoteService(JSONSerializer(File("notes.json")))
+val itemService = ItemService()
 
 fun mainMenu(): Int {
     print("""
@@ -25,7 +28,11 @@ fun mainMenu(): Int {
          > |   3) Update a note             |
          > |   4) Delete a note             |
          > |   5) Archive a note            |
- > |   6) Search notes              |
+         > |   6) Search notes              |
+         > ----------------------------------
+         > | ITEM MENU                      |
+         > |   10) Add an item              |
+         > |   11) List all items           |
          > ----------------------------------
          > |   20) Save notes               |
          > |   21) Load notes               |
@@ -36,17 +43,19 @@ fun mainMenu(): Int {
     return readNextInt("==>> ")
 }
 
-fun runMenu(){
-    var input : Int
+fun runMenu() {
+    var input: Int
     do {
         input = mainMenu()
-        when(input) {
-            1 -> addNote()//println("Add note will be coded here")
+        when (input) {
+            1 -> addNote()
             2 -> listNotes()
-            3 -> updateNote()//println("Update note will be coded here")
+            3 -> updateNote()
             4 -> deleteNote()
             5 -> archiveNote()
             6 -> searchNotes()
+            10 -> addItem()
+            11 -> listItems()
             20 -> save()
             21 -> load()
             0 -> println("Exiting App")
@@ -188,5 +197,19 @@ fun load() {
         noteService.load()
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
+    }
+}
+
+fun addItem() {
+    val description = readNextLine("Description: ")
+    itemService.addItem(Item(0, description, false))
+    println("Item added")
+}
+
+fun listItems() {
+    if (itemService.numberOfItems() == 0) {
+        println("No items stored")
+    } else {
+        itemService.getItems().forEach { println(it) }
     }
 }
