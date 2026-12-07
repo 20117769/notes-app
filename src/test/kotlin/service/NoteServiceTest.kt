@@ -684,5 +684,83 @@ class NoteServiceTest {
             assertEquals(storingNotes.findNote(1), loadedNotes.findNote(1))
             assertEquals(storingNotes.findNote(2), loadedNotes.findNote(2))
         }
+
+        @Test
+        fun `new notes get unique ids after loading from XML`() {
+            val storingNotes = NoteService(XMLSerializer(File("notes.xml")))
+            storingNotes.addNote(Note(0, "Id A", "Body A", 1, "Work", false))
+            storingNotes.addNote(Note(0, "Id B", "Body B", 2, "Home", false))
+            storingNotes.store()
+
+            val loadedNotes = NoteService(XMLSerializer(File("notes.xml")))
+            loadedNotes.load()
+            loadedNotes.addNote(Note(0, "Id C", "Body C", 3, "College", false))
+
+            assertEquals(3, loadedNotes.numberOfNotes())
+            assertEquals(3, loadedNotes.getNotes().map { it.id }.toSet().size)
+            assertEquals("Id C", loadedNotes.findNote(2)?.title)
+            assertEquals("Id A", loadedNotes.findNote(0)?.title)
+        }
+
+        @Test
+        fun `new notes get unique ids after loading from JSON`() {
+            val storingNotes = NoteService(JSONSerializer(File("notes.json")))
+            storingNotes.addNote(Note(0, "Id A", "Body A", 1, "Work", false))
+            storingNotes.addNote(Note(0, "Id B", "Body B", 2, "Home", false))
+            storingNotes.store()
+
+            val loadedNotes = NoteService(JSONSerializer(File("notes.json")))
+            loadedNotes.load()
+            loadedNotes.addNote(Note(0, "Id C", "Body C", 3, "College", false))
+
+            assertEquals(3, loadedNotes.numberOfNotes())
+            assertEquals(3, loadedNotes.getNotes().map { it.id }.toSet().size)
+            assertEquals("Id C", loadedNotes.findNote(2)?.title)
+            assertEquals("Id A", loadedNotes.findNote(0)?.title)
+        }
+
+        @Test
+        fun `loading an empty file starts ids again from zero`() {
+            val storingNotes = NoteService(JSONSerializer(File("notes.json")))
+            storingNotes.store()
+
+            val loadedNotes = NoteService(JSONSerializer(File("notes.json")))
+            loadedNotes.load()
+            loadedNotes.addNote(Note(0, "First", "Body", 1, "Work", false))
+
+            assertEquals(0, loadedNotes.getNotes()[0].id)
+        }
+
+        @Test
+        fun `archived status is kept after saving and loading in XML`() {
+            val storingNotes = NoteService(XMLSerializer(File("notes.xml")))
+            storingNotes.addNote(Note(0, "Arch A", "Body A", 1, "Work", false))
+            storingNotes.addNote(Note(0, "Arch B", "Body B", 2, "Home", false))
+            storingNotes.archiveNote(1)
+            storingNotes.store()
+
+            val loadedNotes = NoteService(XMLSerializer(File("notes.xml")))
+            loadedNotes.load()
+
+            assertEquals(false, loadedNotes.findNote(0)?.isArchived)
+            assertEquals(true, loadedNotes.findNote(1)?.isArchived)
+            assertEquals(1, loadedNotes.numberOfArchivedNotes())
+        }
+
+        @Test
+        fun `archived status is kept after saving and loading in JSON`() {
+            val storingNotes = NoteService(JSONSerializer(File("notes.json")))
+            storingNotes.addNote(Note(0, "Arch A", "Body A", 1, "Work", false))
+            storingNotes.addNote(Note(0, "Arch B", "Body B", 2, "Home", false))
+            storingNotes.archiveNote(1)
+            storingNotes.store()
+
+            val loadedNotes = NoteService(JSONSerializer(File("notes.json")))
+            loadedNotes.load()
+
+            assertEquals(false, loadedNotes.findNote(0)?.isArchived)
+            assertEquals(true, loadedNotes.findNote(1)?.isArchived)
+            assertEquals(1, loadedNotes.numberOfArchivedNotes())
+        }
     }
 }
