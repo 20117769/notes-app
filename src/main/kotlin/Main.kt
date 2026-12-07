@@ -16,8 +16,8 @@ private val logger = KotlinLogging.logger {}
 
 //val noteService = NoteService(XMLSerializer(File("notes.xml")))
 val noteService = NoteService(JSONSerializer(File("notes.json")))
-val itemService = ItemService()
-val noteItemService = NoteItemService()
+val itemService = ItemService(JSONSerializer(File("items.json")))
+val noteItemService = NoteItemService(JSONSerializer(File("noteItems.json")))
 
 fun mainMenu(): Int {
     print("""
@@ -40,8 +40,8 @@ fun mainMenu(): Int {
          > |   12) Search items             |
          > |   13) Item report              |
          > ----------------------------------
-         > |   20) Save notes               |
-         > |   21) Load notes               |
+         > |   20) Save notes and items     |
+         > |   21) Load notes and items     |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -197,6 +197,8 @@ fun updateNote() {
 fun save() {
     try {
         noteService.store()
+        itemService.store()
+        noteItemService.store()
     } catch (e: Exception) {
         System.err.println("Error writing to file: $e")
     }
@@ -205,6 +207,8 @@ fun save() {
 fun load() {
     try {
         noteService.load()
+        itemService.load()
+        noteItemService.load()
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
     }

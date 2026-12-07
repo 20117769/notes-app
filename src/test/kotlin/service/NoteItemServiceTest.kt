@@ -1,5 +1,8 @@
 package service
 
+import persistence.JSONSerializer
+import persistence.XMLSerializer
+import java.io.File
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -11,7 +14,7 @@ class NoteItemServiceTest {
 
     @BeforeEach
     fun setUp() {
-        noteItemService = NoteItemService()
+        noteItemService = NoteItemService(XMLSerializer(File("empty-noteItems.xml")))
         noteItemService.addItemToNote(1, 1)
         noteItemService.addItemToNote(1, 2)
         noteItemService.addItemToNote(1, 3)
@@ -54,6 +57,65 @@ class NoteItemServiceTest {
         @Test
         fun `a note with no items returns an empty list`() {
             assertTrue(noteItemService.getItemIdsForNote(99).isEmpty())
+        }
+    }
+
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty collection in XML doesn't crash app`() {
+            val storing = NoteItemService(XMLSerializer(File("noteItems.xml")))
+            storing.store()
+
+            val loaded = NoteItemService(XMLSerializer(File("noteItems.xml")))
+            loaded.load()
+
+            assertEquals(0, loaded.numberOfNoteItems())
+        }
+
+        @Test
+        fun `saving note items to XML and then loading them keeps the relationships`() {
+            val xmlService = NoteItemService(XMLSerializer(File("noteItems.xml")))
+            xmlService.addItemToNote(1, 1)
+            xmlService.addItemToNote(1, 2)
+            xmlService.addItemToNote(2, 1)
+            xmlService.store()
+
+            val loaded = NoteItemService(XMLSerializer(File("noteItems.xml")))
+            loaded.load()
+
+            assertEquals(3, loaded.numberOfNoteItems())
+            assertEquals(listOf(1, 2), loaded.getItemIdsForNote(1))
+            assertEquals(listOf(1), loaded.getItemIdsForNote(2))
+        }
+
+        @Test
+        fun `saving note items to JSON and then loading them keeps the relationships`() {
+            val storing = NoteItemService(JSONSerializer(File("noteItems.json")))
+            storing.addItemToNote(1, 1)
+            storing.addItemToNote(1, 2)
+            storing.addItemToNote(2, 1)
+            storing.store()
+
+            val loaded = NoteItemService(JSONSerializer(File("noteItems.json")))
+            loaded.load()
+
+            assertEquals(3, loaded.numberOfNoteItems())
+            assertEquals(listOf(1, 2), loaded.getItemIdsForNote(1))
+            assertEquals(listOf(1), loaded.getItemIdsForNote(2))
+        }
+
+        @Test
+        fun `a loaded relationship still blocks a duplicate`() {
+            val storing = NoteItemService(JSONSerializer(File("noteItems.json")))
+            storing.addItemToNote(1, 1)
+            storing.store()
+
+            val loaded = NoteItemService(JSONSerializer(File("noteItems.json")))
+            loaded.load()
+
+            assertFalse(loaded.addItemToNote(1, 1))
         }
     }
 }

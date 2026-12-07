@@ -48,3 +48,9 @@ bin/
 notes.json
 notes.xml
 empty-notes.xml
+items.json
+items.xml
+noteItems.json
+noteItems.xml
+empty-items.xml
+empty-noteItems.xml

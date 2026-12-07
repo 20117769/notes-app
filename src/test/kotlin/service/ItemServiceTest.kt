@@ -1,7 +1,9 @@
 package service
 
 import model.Item
-import org.junit.jupiter.api.AfterEach
+import persistence.JSONSerializer
+import persistence.XMLSerializer
+import java.io.File
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
@@ -14,15 +16,11 @@ class ItemServiceTest {
 
     @BeforeEach
     fun setUp() {
-        emptyItemService = ItemService()
-        populatedItemService = ItemService()
+        emptyItemService = ItemService(XMLSerializer(File("items.xml")))
+        populatedItemService = ItemService(XMLSerializer(File("empty-items.xml")))
         populatedItemService.addItem(Item(0, "Complete JUnit tests", false))
         populatedItemService.addItem(Item(0, "Write README", true))
         populatedItemService.addItem(Item(0, "Submit assignment", false))
-    }
-
-    @AfterEach
-    fun tearDown() {
     }
 
     @Nested
@@ -114,6 +112,67 @@ class ItemServiceTest {
             assertEquals(3, populatedItemService.numberOfItems())
             assertEquals(1, populatedItemService.numberOfCompletedItems())
             assertEquals(2, populatedItemService.numberOfIncompleteItems())
+        }
+    }
+
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty collection in XML doesn't crash app`() {
+            val storing = ItemService(XMLSerializer(File("items.xml")))
+            storing.store()
+
+            val loaded = ItemService(XMLSerializer(File("items.xml")))
+            loaded.load()
+
+            assertEquals(0, loaded.numberOfItems())
+        }
+
+        @Test
+        fun `saving items to XML and then loading them doesn't lose data`() {
+            val storing = ItemService(XMLSerializer(File("items.xml")))
+            storing.addItem(Item(0, "Complete JUnit tests", false))
+            storing.addItem(Item(0, "Write README", true))
+            storing.store()
+
+            val loaded = ItemService(XMLSerializer(File("items.xml")))
+            loaded.load()
+
+            assertEquals(2, loaded.numberOfItems())
+            assertEquals(storing.findItem(0), loaded.findItem(0))
+            assertEquals(storing.findItem(1), loaded.findItem(1))
+            assertTrue(loaded.findItem(1)!!.isCompleted)
+        }
+
+        @Test
+        fun `saving items to JSON and then loading them doesn't lose data`() {
+            val storing = ItemService(JSONSerializer(File("items.json")))
+            storing.addItem(Item(0, "Complete JUnit tests", false))
+            storing.addItem(Item(0, "Write README", true))
+            storing.store()
+
+            val loaded = ItemService(JSONSerializer(File("items.json")))
+            loaded.load()
+
+            assertEquals(2, loaded.numberOfItems())
+            assertEquals(storing.findItem(0), loaded.findItem(0))
+            assertEquals(storing.findItem(1), loaded.findItem(1))
+        }
+
+        @Test
+        fun `new items get unique ids after loading`() {
+            val storing = ItemService(JSONSerializer(File("items.json")))
+            storing.addItem(Item(0, "First", false))
+            storing.addItem(Item(0, "Second", false))
+            storing.store()
+
+            val loaded = ItemService(JSONSerializer(File("items.json")))
+            loaded.load()
+            loaded.addItem(Item(0, "Third", false))
+
+            assertEquals(3, loaded.getItems().map { it.id }.toSet().size)
+            assertEquals("Third", loaded.findItem(2)?.description)
         }
     }
 }

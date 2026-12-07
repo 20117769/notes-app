@@ -1,9 +1,11 @@
 package service
 
 import model.NoteItem
+import persistence.Serializer
 
-class NoteItemService {
+class NoteItemService(serializerType: Serializer) {
 
+    private var serializer: Serializer = serializerType
     private var noteItems = ArrayList<NoteItem>()
 
     fun getNoteItems(): List<NoteItem> = noteItems
@@ -20,4 +22,14 @@ class NoteItemService {
         noteItems.filter { it.noteId == noteId }.map { it.itemId }
 
     fun numberOfNoteItems(): Int = noteItems.size
+
+    fun load() {
+        val array = serializer.read(Array<NoteItem>::class.java)
+        noteItems = array.toCollection(ArrayList())
+    }
+
+    @Throws(Exception::class)
+    fun store() {
+        serializer.write(noteItems)
+    }
 }
