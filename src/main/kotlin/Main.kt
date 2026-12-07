@@ -2,6 +2,9 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Note
 import persistence.JSONSerializer
 import persistence.XMLSerializer
+import model.Item
+import service.ItemService
+import service.NoteItemService
 import service.NoteService
 import utils.readNextBoolean
 import utils.readNextChar
@@ -13,6 +16,8 @@ private val logger = KotlinLogging.logger {}
 
 //val noteService = NoteService(XMLSerializer(File("notes.xml")))
 val noteService = NoteService(JSONSerializer(File("notes.json")))
+val itemService = ItemService(JSONSerializer(File("items.json")))
+val noteItemService = NoteItemService(JSONSerializer(File("noteItems.json")))
 
 fun mainMenu(): Int {
     print("""
@@ -25,10 +30,18 @@ fun mainMenu(): Int {
          > |   3) Update a note             |
          > |   4) Delete a note             |
          > |   5) Archive a note            |
- > |   6) Search notes              |
+         > |   6) Search notes              |
+         > |   7) Add item to a note        |
+         > |   8) View items for a note     |
          > ----------------------------------
-         > |   20) Save notes               |
-         > |   21) Load notes               |
+         > | ITEM MENU                      |
+         > |   10) Add an item              |
+         > |   11) List all items           |
+         > |   12) Search items             |
+         > |   13) Item report              |
+         > ----------------------------------
+         > |   20) Save notes and items     |
+         > |   21) Load notes and items     |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -36,17 +49,23 @@ fun mainMenu(): Int {
     return readNextInt("==>> ")
 }
 
-fun runMenu(){
-    var input : Int
+fun runMenu() {
+    var input: Int
     do {
         input = mainMenu()
-        when(input) {
-            1 -> addNote()//println("Add note will be coded here")
+        when (input) {
+            1 -> addNote()
             2 -> listNotes()
-            3 -> updateNote()//println("Update note will be coded here")
+            3 -> updateNote()
             4 -> deleteNote()
             5 -> archiveNote()
             6 -> searchNotes()
+            7 -> addItemToNote()
+            8 -> viewItemsForNote()
+            10 -> addItem()
+            11 -> listItems()
+            12 -> searchItems()
+            13 -> itemReport()
             20 -> save()
             21 -> load()
             0 -> println("Exiting App")
@@ -178,6 +197,8 @@ fun updateNote() {
 fun save() {
     try {
         noteService.store()
+        itemService.store()
+        noteItemService.store()
     } catch (e: Exception) {
         System.err.println("Error writing to file: $e")
     }
@@ -186,7 +207,77 @@ fun save() {
 fun load() {
     try {
         noteService.load()
+        itemService.load()
+        noteItemService.load()
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
+    }
+}
+
+fun addItem() {
+    val description = readNextLine("Description: ")
+    itemService.addItem(Item(0, description, false))
+    println("Item added")
+}
+
+fun listItems() {
+    if (itemService.numberOfItems() == 0) {
+        println("No items stored")
+    } else {
+        itemService.getItems().forEach { println(it) }
+    }
+}
+
+fun searchItems() {
+    val search = readNextLine("Search for: ")
+    val results = itemService.searchByDescription(search)
+    if (results.isEmpty()) {
+        println("No items found")
+    } else {
+        results.forEach { println(it) }
+    }
+}
+
+fun itemReport() {
+    println("-------------------------")
+    println("ITEM REPORT")
+    println("-------------------------")
+    println("Total Items: ${itemService.numberOfItems()}")
+    println("Completed Items: ${itemService.numberOfCompletedItems()}")
+    println("Incomplete Items: ${itemService.numberOfIncompleteItems()}")
+    println("-------------------------")
+}
+
+fun addItemToNote() {
+    val noteId = readNextInt("Enter the id of the note: ")
+    if (noteService.findNote(noteId) == null) {
+        println("Note not found")
+        return
+    }
+    val itemId = readNextInt("Enter the id of the item: ")
+    if (itemService.findItem(itemId) == null) {
+        println("Item not found")
+        return
+    }
+    if (noteItemService.addItemToNote(noteId, itemId)) {
+        println("Item added to the note")
+    } else {
+        println("That item is already on the note")
+    }
+}
+
+fun viewItemsForNote() {
+    val noteId = readNextInt("Enter the id of the note: ")
+    val note = noteService.findNote(noteId)
+    if (note == null) {
+        println("Note not found")
+        return
+    }
+    val items = noteItemService.getItemIdsForNote(noteId).mapNotNull { itemService.findItem(it) }
+    println(note.title)
+    if (items.isEmpty()) {
+        println("  No items on this note")
+    } else {
+        items.forEach { println("  - ${it.description} (completed: ${it.isCompleted})") }
     }
 }
