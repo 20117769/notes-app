@@ -17,6 +17,8 @@ A console notes app in Kotlin, made for the Software Development Tools module at
 - Asks again if you type a bad number or a bad yes/no answer, so the app doesn't crash
 - Logs when the app starts and exits (kotlin-logging with slf4j-simple)
 - JUnit 5 tests for the note, item and note item services, including saving and loading (112 tests)
+- KDoc comments on the classes and functions, a Dokka documentation site, a Jacoco coverage report, ktlint code style checks and a fat jar with all dependencies
+- A GitHub Actions workflow that builds the project, runs the tests and builds the documentation on every push and pull request
 
 ## Menu
 
@@ -57,11 +59,18 @@ A console notes app in Kotlin, made for the Software Development Tools module at
 
 ## Built with
 
-Kotlin on JDK 25, Gradle (Kotlin DSL), JUnit 5 through `kotlin("test")`, kotlin-logging and slf4j-simple, and Jackson for JSON and XML.
+Kotlin on JDK 25, Gradle (Kotlin DSL), JUnit 5 through `kotlin("test")`, kotlin-logging and slf4j-simple, Jackson for JSON and XML, Dokka, Jacoco and ktlint.
 
 ## Running it
 
 Clone the repo, open it in IntelliJ IDEA, wait for Gradle to import, then run `main` in `Main.kt`.
+
+Or build the fat jar and run it from the terminal:
+
+```
+./gradlew build
+java -jar build/libs/notes-app-1.0.jar
+```
 
 ## Saving and loading
 
@@ -75,6 +84,24 @@ In IntelliJ run the test classes, or use the terminal in the project folder:
 ./gradlew test
 ```
 
+## Gradle tasks
+
+| Task | What it does |
+| --- | --- |
+| `./gradlew build` | Compiles the code, runs the tests and builds the fat jar in `build/libs` |
+| `./gradlew test` | Runs the JUnit tests and then writes the Jacoco coverage report to `build/reports/jacoco/test/html` |
+| `./gradlew dokkaGenerateHtml` | Builds the KDoc documentation site in `build/dokka/html` |
+| `./gradlew ktlintCheck` | Checks the code style |
+| `./gradlew ktlintFormat` | Fixes the code style problems that can be fixed automatically |
+
+## GitHub Actions
+
+The workflow in `.github/workflows/build-test-report.yml` is called CI. It runs on every push and pull request to `main`, and it can be started by hand from the Actions tab. It has three jobs, one after the other:
+
+1. `build` runs `./gradlew build -x test` and uploads the fat jar as the artifact **Jar with Dependencies**.
+2. `test` runs the JUnit tests and uploads the artifacts **Test report** and **Code Coverage report**.
+3. `documentation` runs `./gradlew dokkaGenerateHtml` and uploads the artifact **KDoc Documentation Site**.
+
 ## Releases
 
 - V1.0: console menu to add, list, update and delete notes, safe input, logging
@@ -82,6 +109,7 @@ In IntelliJ run the test classes, or use the terminal in the project folder:
 - V3.0: listing functions, JSON and XML persistence, archive and list menu items, a fix for duplicate ids after loading
 - V4.0: listing and counting rewritten with lambdas, search notes by title
 - V5.0: items and note items (many to many), item search and report, saving and loading of all three lists
+- V6.0: KDoc, Dokka, Jacoco, ktlint, a fat jar and the GitHub Actions workflow
 
 ## How I work on it
 
