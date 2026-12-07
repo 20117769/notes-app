@@ -72,4 +72,48 @@ class ItemServiceTest {
             assertEquals("Write README", item?.description)
         }
     }
+
+    @Nested
+    inner class SearchItems {
+
+        @Test
+        fun `searching an empty service returns no items`() {
+            assertEquals(0, emptyItemService.searchByDescription("junit").size)
+        }
+
+        @Test
+        fun `searching for a description that is not stored returns no items`() {
+            assertEquals(0, populatedItemService.searchByDescription("xyz").size)
+        }
+
+        @Test
+        fun `searching ignores upper and lower case`() {
+            val results = populatedItemService.searchByDescription("junit")
+            assertEquals(1, results.size)
+            assertEquals("Complete JUnit tests", results[0].description)
+        }
+
+        @Test
+        fun `searching for part of a description returns every item that contains it`() {
+            assertEquals(2, populatedItemService.searchByDescription("S").size)
+        }
+    }
+
+    @Nested
+    inner class ItemReport {
+
+        @Test
+        fun `an empty service has no completed or incomplete items`() {
+            assertEquals(0, emptyItemService.numberOfItems())
+            assertEquals(0, emptyItemService.numberOfCompletedItems())
+            assertEquals(0, emptyItemService.numberOfIncompleteItems())
+        }
+
+        @Test
+        fun `completed and incomplete items are counted separately`() {
+            assertEquals(3, populatedItemService.numberOfItems())
+            assertEquals(1, populatedItemService.numberOfCompletedItems())
+            assertEquals(2, populatedItemService.numberOfIncompleteItems())
+        }
+    }
 }

@@ -33,6 +33,8 @@ fun mainMenu(): Int {
          > | ITEM MENU                      |
          > |   10) Add an item              |
          > |   11) List all items           |
+         > |   12) Search items             |
+         > |   13) Item report              |
          > ----------------------------------
          > |   20) Save notes               |
          > |   21) Load notes               |
@@ -56,6 +58,8 @@ fun runMenu() {
             6 -> searchNotes()
             10 -> addItem()
             11 -> listItems()
+            12 -> searchItems()
+            13 -> itemReport()
             20 -> save()
             21 -> load()
             0 -> println("Exiting App")
@@ -212,4 +216,24 @@ fun listItems() {
     } else {
         itemService.getItems().forEach { println(it) }
     }
+}
+
+fun searchItems() {
+    val search = readNextLine("Search for: ")
+    val results = itemService.searchByDescription(search)
+    if (results.isEmpty()) {
+        println("No items found")
+    } else {
+        results.forEach { println(it) }
+    }
+}
+
+fun itemReport() {
+    println("-------------------------")
+    println("ITEM REPORT")
+    println("-------------------------")
+    println("Total Items: ${itemService.numberOfItems()}")
+    println("Completed Items: ${itemService.numberOfCompletedItems()}")
+    println("Incomplete Items: ${itemService.numberOfIncompleteItems()}")
+    println("-------------------------")
 }
