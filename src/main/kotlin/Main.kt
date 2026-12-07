@@ -1,14 +1,18 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Note
+import persistence.JSONSerializer
+import persistence.XMLSerializer
 import service.NoteService
 import utils.readNextBoolean
 import utils.readNextChar
 import utils.readNextInt
 import utils.readNextLine
+import java.io.File
 
 private val logger = KotlinLogging.logger {}
 
-val noteService = NoteService()
+//val noteService = NoteService(XMLSerializer(File("notes.xml")))
+val noteService = NoteService(JSONSerializer(File("notes.json")))
 
 fun mainMenu(): Int {
     print("""
@@ -20,6 +24,9 @@ fun mainMenu(): Int {
          > |   2) List all notes            |
          > |   3) Update a note             |
          > |   4) Delete a note             |
+         > ----------------------------------
+         > |   20) Save notes               |
+         > |   21) Load notes               |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -36,6 +43,8 @@ fun runMenu(){
             2 -> listNotes()//println("List note will be coded here")
             3 -> updateNote()//println("Update note will be coded here")
             4 -> deleteNote()//println("Delete note will be coded here")
+            20 -> save()
+            21 -> load()
             0 -> println("Exiting App")
             else -> println("Invalid Option")
         }
@@ -108,5 +117,21 @@ fun updateNote() {
         println("Note updated")
     } else {
         println("Not updated")
+    }
+}
+
+fun save() {
+    try {
+        noteService.store()
+    } catch (e: Exception) {
+        System.err.println("Error writing to file: $e")
+    }
+}
+
+fun load() {
+    try {
+        noteService.load()
+    } catch (e: Exception) {
+        System.err.println("Error reading from file: $e")
     }
 }

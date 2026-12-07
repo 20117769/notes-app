@@ -3,6 +3,9 @@ package service
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
 import model.Note
+import persistence.JSONSerializer
+import persistence.XMLSerializer
+import java.io.File
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 
@@ -25,8 +28,8 @@ class NoteServiceTest {
         note4 = Note(0, "Test4", "Body4", 4, "Social", true)
         note5 = Note(0, "Test5", "Body5", 5, "Work", false)
 
-        emptyNoteService = NoteService()
-        populatedNoteService = NoteService()
+        emptyNoteService = NoteService(XMLSerializer(File("notes.xml")))
+        populatedNoteService = NoteService(XMLSerializer(File("empty-notes.xml")))
 
         populatedNoteService.addNote(note1)
         populatedNoteService.addNote(note2)
@@ -614,12 +617,72 @@ class NoteServiceTest {
             assertEquals(1, populatedNoteService.numberOfNotesByPriority(5))
         }
     }
+
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty collection in XML doesn't crash app`() {
+            val storingNotes = NoteService(XMLSerializer(File("notes.xml")))
+            storingNotes.store()
+
+            val loadedNotes = NoteService(XMLSerializer(File("notes.xml")))
+            loadedNotes.load()
+
+            assertEquals(0, storingNotes.numberOfNotes())
+            assertEquals(0, loadedNotes.numberOfNotes())
+            assertEquals(storingNotes.numberOfNotes(), loadedNotes.numberOfNotes())
+        }
+
+        @Test
+        fun `saving notes to XML and then loading them doesn't loose data`() {
+            val storingNotes = NoteService(XMLSerializer(File("notes.xml")))
+            storingNotes.addNote(note1)
+            storingNotes.addNote(note2)
+            storingNotes.addNote(note3)
+            storingNotes.store()
+
+            val loadedNotes = NoteService(XMLSerializer(File("notes.xml")))
+            loadedNotes.load()
+
+            assertEquals(3, storingNotes.numberOfNotes())
+            assertEquals(3, loadedNotes.numberOfNotes())
+            assertEquals(storingNotes.numberOfNotes(), loadedNotes.numberOfNotes())
+            assertEquals(storingNotes.findNote(0), loadedNotes.findNote(0))
+            assertEquals(storingNotes.findNote(1), loadedNotes.findNote(1))
+            assertEquals(storingNotes.findNote(2), loadedNotes.findNote(2))
+        }
+
+        @Test
+        fun `saving and loading an empty collection in JSON doesn't crash app`() {
+            val storingNotes = NoteService(JSONSerializer(File("notes.json")))
+            storingNotes.store()
+
+            val loadedNotes = NoteService(JSONSerializer(File("notes.json")))
+            loadedNotes.load()
+
+            assertEquals(0, storingNotes.numberOfNotes())
+            assertEquals(0, loadedNotes.numberOfNotes())
+            assertEquals(storingNotes.numberOfNotes(), loadedNotes.numberOfNotes())
+        }
+
+        @Test
+        fun `saving notes to JSON and then loading them doesn't loose data`() {
+            val storingNotes = NoteService(JSONSerializer(File("notes.json")))
+            storingNotes.addNote(note1)
+            storingNotes.addNote(note2)
+            storingNotes.addNote(note3)
+            storingNotes.store()
+
+            val loadedNotes = NoteService(JSONSerializer(File("notes.json")))
+            loadedNotes.load()
+
+            assertEquals(3, storingNotes.numberOfNotes())
+            assertEquals(3, loadedNotes.numberOfNotes())
+            assertEquals(storingNotes.numberOfNotes(), loadedNotes.numberOfNotes())
+            assertEquals(storingNotes.findNote(0), loadedNotes.findNote(0))
+            assertEquals(storingNotes.findNote(1), loadedNotes.findNote(1))
+            assertEquals(storingNotes.findNote(2), loadedNotes.findNote(2))
+        }
+    }
 }
-
-
-
-
-
-
-
-
