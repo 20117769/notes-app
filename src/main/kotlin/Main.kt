@@ -4,6 +4,7 @@ import persistence.JSONSerializer
 import persistence.XMLSerializer
 import model.Item
 import service.ItemService
+import service.NoteItemService
 import service.NoteService
 import utils.readNextBoolean
 import utils.readNextChar
@@ -16,6 +17,7 @@ private val logger = KotlinLogging.logger {}
 //val noteService = NoteService(XMLSerializer(File("notes.xml")))
 val noteService = NoteService(JSONSerializer(File("notes.json")))
 val itemService = ItemService()
+val noteItemService = NoteItemService()
 
 fun mainMenu(): Int {
     print("""
@@ -29,6 +31,8 @@ fun mainMenu(): Int {
          > |   4) Delete a note             |
          > |   5) Archive a note            |
          > |   6) Search notes              |
+         > |   7) Add item to a note        |
+         > |   8) View items for a note     |
          > ----------------------------------
          > | ITEM MENU                      |
          > |   10) Add an item              |
@@ -56,6 +60,8 @@ fun runMenu() {
             4 -> deleteNote()
             5 -> archiveNote()
             6 -> searchNotes()
+            7 -> addItemToNote()
+            8 -> viewItemsForNote()
             10 -> addItem()
             11 -> listItems()
             12 -> searchItems()
@@ -236,4 +242,38 @@ fun itemReport() {
     println("Completed Items: ${itemService.numberOfCompletedItems()}")
     println("Incomplete Items: ${itemService.numberOfIncompleteItems()}")
     println("-------------------------")
+}
+
+fun addItemToNote() {
+    val noteId = readNextInt("Enter the id of the note: ")
+    if (noteService.findNote(noteId) == null) {
+        println("Note not found")
+        return
+    }
+    val itemId = readNextInt("Enter the id of the item: ")
+    if (itemService.findItem(itemId) == null) {
+        println("Item not found")
+        return
+    }
+    if (noteItemService.addItemToNote(noteId, itemId)) {
+        println("Item added to the note")
+    } else {
+        println("That item is already on the note")
+    }
+}
+
+fun viewItemsForNote() {
+    val noteId = readNextInt("Enter the id of the note: ")
+    val note = noteService.findNote(noteId)
+    if (note == null) {
+        println("Note not found")
+        return
+    }
+    val items = noteItemService.getItemIdsForNote(noteId).mapNotNull { itemService.findItem(it) }
+    println(note.title)
+    if (items.isEmpty()) {
+        println("  No items on this note")
+    } else {
+        items.forEach { println("  - ${it.description} (completed: ${it.isCompleted})") }
+    }
 }
