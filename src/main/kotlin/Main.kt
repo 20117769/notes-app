@@ -25,6 +25,7 @@ fun mainMenu(): Int {
          > |   3) Update a note             |
          > |   4) Delete a note             |
          > |   5) Archive a note            |
+ > |   6) Search notes              |
          > ----------------------------------
          > |   20) Save notes               |
          > |   21) Load notes               |
@@ -45,6 +46,7 @@ fun runMenu(){
             3 -> updateNote()//println("Update note will be coded here")
             4 -> deleteNote()
             5 -> archiveNote()
+            6 -> searchNotes()
             20 -> save()
             21 -> load()
             0 -> println("Exiting App")
@@ -109,6 +111,16 @@ fun listActiveNotes() {
 fun listArchivedNotes() {
     println("Number of archived notes: ${noteService.numberOfArchivedNotes()}")
     noteService.getArchivedNotes().forEach { println(it) }
+}
+
+fun searchNotes() {
+    val searchTitle = readNextLine("Enter the title to search by: ")
+    val results = noteService.searchByTitle(searchTitle)
+    if (results.isEmpty()) {
+        println("No notes found")
+    } else {
+        results.forEach { println(it) }
+    }
 }
 
 fun archiveNote() {

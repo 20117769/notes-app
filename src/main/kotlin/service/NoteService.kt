@@ -21,53 +21,17 @@ class NoteService(serializerType: Serializer) {
         return notes
     }
 
-    fun getActiveNotes(): List<Note> {
-        val result = ArrayList<Note>()
+    fun getActiveNotes(): List<Note> = notes.filter { !it.isArchived }
 
-        for (note in notes) {
-            if (!note.isArchived) {
-                result.add(note)
-            }
-        }
+    fun getArchivedNotes(): List<Note> = notes.filter { it.isArchived }
 
-        return result
-    }
+    fun getNotesByCategory(category: String): List<Note> =
+        notes.filter { it.category.equals(category, ignoreCase = true) }
 
-    fun getArchivedNotes(): List<Note> {
-        val result = ArrayList<Note>()
+    fun getNotesByPriority(priority: Int): List<Note> = notes.filter { it.priority == priority }
 
-        for (note in notes) {
-            if (note.isArchived) {
-                result.add(note)
-            }
-        }
-
-        return result
-    }
-
-    fun getNotesByCategory(category: String): List<Note> {
-        val result = ArrayList<Note>()
-
-        for (note in notes) {
-            if (note.category.equals(category, ignoreCase = true)) {
-                result.add(note)
-            }
-        }
-
-        return result
-    }
-
-    fun getNotesByPriority(priority: Int): List<Note> {
-        val result = ArrayList<Note>()
-
-        for (note in notes) {
-            if (note.priority == priority) {
-                result.add(note)
-            }
-        }
-
-        return result
-    }
+    fun searchByTitle(searchString: String): List<Note> =
+        notes.filter { it.title.contains(searchString, ignoreCase = true) }
 
     fun deleteNote(id: Int): Boolean {
         return notes.removeIf {it.id == id}
@@ -86,66 +50,23 @@ class NoteService(serializerType: Serializer) {
     fun findNote(id: Int): Note? = notes.find {it.id == id}
 
     fun archiveNote(id: Int): Boolean {
-        for (note in notes) {
-            if (note.id == id && !note.isArchived) {
-                note.isArchived = true
-                return true
-            }
+        val note = findNote(id)
+        if (note != null && !note.isArchived) {
+            note.isArchived = true
+            return true
         }
         return false
     }
 
-    fun numberOfNotes(): Int {
-        return notes.size
-    }
+    fun numberOfNotes(): Int = notes.size
 
-    fun numberOfArchivedNotes(): Int {
-        var count = 0
+    fun numberOfArchivedNotes(): Int = notes.asSequence().count { it.isArchived }
 
-        for (note in notes) {
-            if (note.isArchived) {
-                count++
-            }
-        }
+    fun numberOfActiveNotes(): Int = notes.asSequence().count { !it.isArchived }
 
-        return count
-    }
+    fun numberOfNotesByCategory(category: String): Int = notes.asSequence().count { it.category == category }
 
-    fun numberOfActiveNotes(): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (!note.isArchived) {
-                count++
-            }
-        }
-
-        return count
-    }
-
-    fun numberOfNotesByCategory(category: String): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (note.category == category) {
-                count++
-            }
-        }
-
-        return count
-    }
-
-    fun numberOfNotesByPriority(priority: Int): Int {
-        var count = 0
-
-        for (note in notes) {
-            if (note.priority == priority) {
-                count++
-            }
-        }
-
-        return count
-    }
+    fun numberOfNotesByPriority(priority: Int): Int = notes.asSequence().count { it.priority == priority }
 
     fun load() {
         val array = serializer.read(Array<Note>::class.java)

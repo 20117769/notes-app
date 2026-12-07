@@ -763,4 +763,38 @@ class NoteServiceTest {
             assertEquals(1, loadedNotes.numberOfArchivedNotes())
         }
     }
+
+    @Nested
+    inner class SearchTests {
+
+        @Test
+        fun `searching an empty collection returns no notes`() {
+            assertEquals(0, emptyNoteService.searchByTitle("Test").size)
+        }
+
+        @Test
+        fun `searching for a title that is not stored returns no notes`() {
+            assertEquals(0, populatedNoteService.searchByTitle("xyz").size)
+        }
+
+        @Test
+        fun `searching for a full title returns the matching note`() {
+            val results = populatedNoteService.searchByTitle("Test1")
+            assertEquals(1, results.size)
+            assertEquals("Test1", results[0].title)
+        }
+
+        @Test
+        fun `searching for part of a title returns the notes that contain it`() {
+            assertEquals(4, populatedNoteService.searchByTitle("est").size)
+            assertEquals(1, populatedNoteService.searchByTitle("st3").size)
+        }
+
+        @Test
+        fun `searching ignores upper and lower case`() {
+            val results = populatedNoteService.searchByTitle("tEsT2")
+            assertEquals(1, results.size)
+            assertEquals("Test2", results[0].title)
+        }
+    }
 }
